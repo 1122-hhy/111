@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨提示弹窗</title>
+    <style>
+        .tip-popup {
+            position: fixed;
+            width: 180px;
+            height: 50px;
+            padding: 0;
+            margin: 0;
+            border: none;
+            border-radius: 6px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+            font-family: '微软雅黑', sans-serif;
+            font-size: 12px;
+            text-align: center;
+            line-height: 50px;
+            overflow: hidden;
+            z-index: 9999;
+            transition: opacity 0.3s ease;
+        }
+        #stopBtn {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            font-size: 14px;
+            background: #ff5252;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 10000;
+            opacity: 0.9;
+        }
+        #stopBtn:hover {
+            background: #ff2d2d;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background: transparent;">
+    <button id="stopBtn">一键关闭所有提示</button>
+
+    <script>
+        const popups = [];
+        let createTimer;
+
+        // 替换为图片中的祝福语列表
+        const tips = [
+            '多喝水哦~', '保持微笑呀', '每天都要元气满满',
+            '记得吃水果', '保持好心情', '好好爱自己', '我想你了',
+            '梦想成真', '期待下一次见面', '金榜题名',
+            '顺顺利利', '早点休息', '愿所有烦恼都消失',
+            '别熬夜', '今天过得开心嘛', '天冷了，多穿衣服'
+        ];
+
+        const bgColors = [
+            'lightpink', 'skyblue', 'lightgreen', 'lavender', 'lightyellow',
+            'plum', 'coral', 'bisque', 'aquamarine', 'mistyrose', 'honeydew',
+            'peachpuff', 'paleturquoise', 'lavenderblush', 'oldlace', 'lemonchiffon',
+            'lightcyan', 'lightgray', 'lightsalmon', 'lightseagreen',
+            'lightskyblue', 'lightslategray', 'lightsteelblue', 'lightyellow'
+        ];
+
+        function createPopup() {
+            const popup = document.createElement('div');
+            popup.className = 'tip-popup';
+
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            const x = Math.random() * (screenWidth - 180);
+            const y = Math.random() * (screenHeight - 50);
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+
+            popup.textContent = tips[Math.floor(Math.random() * tips.length)];
+            popup.style.backgroundColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+
+            document.body.appendChild(popup);
+            popups.push(popup);
+
+            // 1分钟（60000毫秒）后消失
+            setTimeout(() => {
+                popup.style.opacity = 0;
+                setTimeout(() => {
+                    popup.remove();
+                    const index = popups.indexOf(popup);
+                    if (index !== -1) popups.splice(index, 1);
+                }, 300);
+            }, 60000);
+        }
+
+        function startPopups() {
+            const total = 300;
+            let count = 0;
+
+            // 0.2秒（200毫秒）间隔创建弹窗
+            createTimer = setInterval(() => {
+                if (count < total) {
+                    createPopup();
+                    count++;
+                } else {
+                    clearInterval(createTimer);
+                }
+            }, 200);
+        }
+
+        function stopAllPopups() {
+            clearInterval(createTimer);
+            popups.forEach(popup => {
+                popup.style.opacity = 0;
+                setTimeout(() => popup.remove(), 300);
+            });
+            popups.length = 0;
+            alert('所有提示弹窗已关闭！');
+        }
+
+        document.getElementById('stopBtn').addEventListener('click', stopAllPopups);
+        window.onload = startPopups;
+    </script>
+</body>
+</html>
